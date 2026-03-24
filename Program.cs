@@ -10,14 +10,17 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
+// Kaytetaan appsettingsin yhteysmerkkijonoa, mutta sallitaan turvallinen oletus paikalliseen kehitykseen.
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Data Source=lemmikit.db";
+
+// Varmistetaan taulujen olemassaolo sovelluksen kaynnistyksessa.
 AlustaTietokanta();
 
-// 1. Lisää omistaja ja palauta ID
+// Ohjataan juuriosoite Swagger-kayttoliittymaan.
 app.MapGet("/", () => Results.Redirect("/swagger"));
 
-// 1. Lisää omistaja ja palauta ID
+// 1) Lisää omistaja ja palauta luodun resurssin sijainti + sisältö.
 app.MapPost("/omistajat", (OmistajaInput syote) =>
 {
     using var yhteys = new SqliteConnection(connectionString);
@@ -43,7 +46,7 @@ app.MapPost("/omistajat", (OmistajaInput syote) =>
     return Results.Created($"/omistajat/{uusiId}", new Omistaja(uusiId, syote.Nimi, syote.Puhelin));
 });
 
-// 2. Lisää lemmikki ja palauta ID
+// 2) Lisää lemmikki ja palauta luodun resurssin sijainti + sisältö.
 app.MapPost("/lemmikit", (LemmikkiInput syote) =>
 {
     using var yhteys = new SqliteConnection(connectionString);
@@ -69,7 +72,8 @@ app.MapPost("/lemmikit", (LemmikkiInput syote) =>
     return Results.Created($"/lemmikit/{uusiId}", new Lemmikki(uusiId, syote.Nimi, syote.Laji, syote.OmistajaId));
 });
 
-// 3. Hae puhelinnumero (ennallaan)
+// 3) Hae omistajan puhelinnumero lemmikin nimella.
+// Nimi normalisoidaan (trim + lower), jotta haku kestaa kirjainkoko- ja valilyontierot.
 app.MapGet("/etsi-puhelin/{lemmikinNimi}", (string lemmikinNimi) =>
 {
     using var yhteys = new SqliteConnection(connectionString);
@@ -82,7 +86,7 @@ app.MapGet("/etsi-puhelin/{lemmikinNimi}", (string lemmikinNimi) =>
     return tulos is not null ? Results.Ok(new { Puhelin = tulos.ToString() }) : Results.NotFound("Ei loytynyt");
 });
 
-// 4. Tyhjenna testidata
+// 4) Tyhjenna testidata ja nollaa AUTO INCREMENT -laskurit testiajoja varten.
 app.MapDelete("/testidata", () =>
 {
     using var yhteys = new SqliteConnection(connectionString);
@@ -103,6 +107,7 @@ void AlustaTietokanta()
     using var yhteys = new SqliteConnection(connectionString);
     yhteys.Open();
     var komento = yhteys.CreateCommand();
+    // Taulut luodaan vain, jos niita ei viela ole.
     komento.CommandText = @"
         CREATE TABLE IF NOT EXISTS Omistaja (Id INTEGER PRIMARY KEY AUTOINCREMENT, Nimi TEXT, Puhelin TEXT);
         CREATE TABLE IF NOT EXISTS Lemmikki (Id INTEGER PRIMARY KEY AUTOINCREMENT, Nimi TEXT, Laji TEXT, OmistajaId INTEGER);";
