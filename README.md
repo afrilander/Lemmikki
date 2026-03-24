@@ -2,45 +2,6 @@
 
 API-harjoitus, jossa hallitaan omistajia ja lemmikkeja (SQLite + ASP.NET Core Minimal API).
 
-## Opettajalle: miten opiskelijat saavat paasyyn
-
-Valitse jompikumpi tapa:
-
-1. **Public-repo**: opiskelijat voivat kloonata suoraan linkista.
-2. **Private-repo**: lisaa opiskelijat collaboratoriksi GitHubissa.
-
-Collaboratorien lisays GitHubissa:
-
-1. Avaa repository -> **Settings** -> **Collaborators and teams**.
-2. Paina **Add people**.
-3. Syota opiskelijan GitHub-kayttajanimi.
-4. Opiskelija hyvaksyy kutsun omasta sahkopostistaan tai GitHub-notifikaatiosta.
-
-## Valmis kutsuviesti opiskelijoille
-
-Kopioi ja laheta tama esimerkiksi Teamsiin/sahkopostiin:
-
-```text
-Hei,
-
-Kurssin API-harjoituskoodi on GitHubissa:
-https://github.com/afrilander/Lemmikki
-
-Jos repo on private, hyvaksy ensin GitHub-kutsu (Collaborator invite).
-
-Kayttoonotto:
-1) git clone https://github.com/afrilander/Lemmikki.git
-2) cd Lemmikki
-3) dotnet restore
-4) dotnet run --urls http://localhost:5055
-5) Avaa selaimessa: http://localhost:5055/swagger/index.html
-
-Testit:
-- dotnet test
-
-Terveisin,
-[Opettajan nimi]
-```
 
 ## Opiskelijalle: kayttoonotto
 
